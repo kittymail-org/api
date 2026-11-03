@@ -20,6 +20,10 @@
           packages = with pkgs; [
             go
           ];
+
+          shellHook = ''
+            export PATH="$PATH:$(go env GOPATH)/bin"
+          '';
         };
       }
     );

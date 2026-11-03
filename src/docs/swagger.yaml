@@ -1,0 +1,17 @@
+info:
+  contact: {}
+paths:
+  /login:
+    post:
+      description: testdesc
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: testsummary
+swagger: "2.0"
