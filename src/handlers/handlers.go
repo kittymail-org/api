@@ -18,6 +18,7 @@ func NewHandlers(db *dbclient.Client) *Handlers {
 func (h *Handlers) Load(router *gin.Engine) {
 	user := router.Group("/user")
 
+	user.POST("/login", h.Login)
 	user.POST("/create", h.CreateUser)
 	user.DELETE("/delete", auth.VerifyToken(), h.DeleteUser)
 }

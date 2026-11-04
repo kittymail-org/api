@@ -83,6 +83,45 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/user/login": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Log into an existing account",
+                "parameters": [
+                    {
+                        "description": "User login info",
+                        "name": "Request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.UserLogin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.LoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Missing arguments"
+                    },
+                    "406": {
+                        "description": "User name or password too long"
+                    },
+                    "500": {
+                        "description": "Failed to generate JWT token"
+                    },
+                    "503": {
+                        "description": "Failed to reach database"
+                    }
+                }
+            }
         }
     },
     "definitions": {

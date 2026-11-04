@@ -63,6 +63,31 @@ paths:
       summary: Delete an account
       tags:
       - User
+  /user/login:
+    post:
+      parameters:
+      - description: User login info
+        in: body
+        name: Request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserLogin'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers.LoginResponse'
+        "400":
+          description: Missing arguments
+        "406":
+          description: User name or password too long
+        "500":
+          description: Failed to generate JWT token
+        "503":
+          description: Failed to reach database
+      summary: Log into an existing account
+      tags:
+      - User
 securityDefinitions:
   BearerAuth:
     description: JWT token authorization
