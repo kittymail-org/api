@@ -4,6 +4,7 @@ import (
 	"kittymail-api/dbclient"
 	"kittymail-api/handlers"
 	_ "kittymail-api/handlers"
+	"log"
 
 	"github.com/gin-gonic/gin"
 
@@ -20,12 +21,13 @@ import (
 func main() {
 	// TODO Load URL from environment
 	db := dbclient.NewClient("http://localhost:8081")
-	handlers := handlers.NewHandlers(db)
 	router := gin.Default()
-
+	handlers := handlers.NewHandlers(db)
 	handlers.Load(router)
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	router.Run(":8080")
+	if err := router.Run(":8080"); err != nil {
+		log.Fatalf("Failed to run server: %v", err)
+	}
 }

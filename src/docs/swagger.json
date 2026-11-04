@@ -4,25 +4,111 @@
         "contact": {}
     },
     "paths": {
-        "/login": {
+        "/user/create": {
             "post": {
-                "description": "testdesc",
-                "summary": "testsummary",
-                "responses": {
-                    "200": {
-                        "description": "OK",
+                "tags": [
+                    "User"
+                ],
+                "summary": "Register a new account",
+                "parameters": [
+                    {
+                        "description": "User login info",
+                        "name": "Request",
+                        "in": "body",
+                        "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/handlers.UserLogin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Account Created",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.LoginResponse"
                         }
                     },
+                    "400": {
+                        "description": "Missing arguments"
+                    },
+                    "406": {
+                        "description": "User name or password too long"
+                    },
+                    "409": {
+                        "description": "User with that name already exists"
+                    },
                     "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
+                        "description": "Failed to generate JWT token"
+                    },
+                    "503": {
+                        "description": "Failed to reach database"
                     }
                 }
             }
+        },
+        "/user/delete": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Delete an account",
+                "responses": {
+                    "202": {
+                        "description": "Account deleted"
+                    },
+                    "401": {
+                        "description": "Invalid or expired JWT token"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    },
+                    "503": {
+                        "description": "Failed to reach database"
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "handlers.LoginResponse": {
+            "type": "object",
+            "properties": {
+                "token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpc3MiOiJ0ZXN0IiwiZXhwIjoxNzkzNzQwNzgzLCJpYXQiOjE3OTM3MzcxODN9._eG1q5fBkeePGZJyd0d18QFYFu9MHzotoi8cgDujf0c"
+                }
+            }
+        },
+        "handlers.UserLogin": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "JWT token authorization",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }

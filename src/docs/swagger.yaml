@@ -1,17 +1,72 @@
+definitions:
+  handlers.LoginResponse:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpc3MiOiJ0ZXN0IiwiZXhwIjoxNzkzNzQwNzgzLCJpYXQiOjE3OTM3MzcxODN9._eG1q5fBkeePGZJyd0d18QFYFu9MHzotoi8cgDujf0c
+        type: string
+    type: object
+  handlers.UserLogin:
+    properties:
+      email:
+        type: string
+      password:
+        items:
+          type: integer
+        type: array
+    required:
+    - email
+    - password
+    type: object
 info:
   contact: {}
 paths:
-  /login:
+  /user/create:
     post:
-      description: testdesc
+      parameters:
+      - description: User login info
+        in: body
+        name: Request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserLogin'
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Account Created
           schema:
-            type: string
+            $ref: '#/definitions/handlers.LoginResponse'
+        "400":
+          description: Missing arguments
+        "406":
+          description: User name or password too long
+        "409":
+          description: User with that name already exists
         "500":
-          description: Internal Server Error
-          schema:
-            type: string
-      summary: testsummary
+          description: Failed to generate JWT token
+        "503":
+          description: Failed to reach database
+      summary: Register a new account
+      tags:
+      - User
+  /user/delete:
+    delete:
+      responses:
+        "202":
+          description: Account deleted
+        "401":
+          description: Invalid or expired JWT token
+        "404":
+          description: User not found
+        "503":
+          description: Failed to reach database
+      security:
+      - BearerAuth: []
+      summary: Delete an account
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    description: JWT token authorization
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"
