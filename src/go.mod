@@ -1,4 +1,4 @@
-module api
+module kittymail-api
 
 go 1.26.10
 

@@ -2,7 +2,6 @@ package auth
 
 import (
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -44,19 +43,9 @@ func VerifyToken() gin.HandlerFunc {
 			return
 		}
 
-		parts := strings.SplitN(authHeader, " ", 2)
-
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"error": "Invalid authorization header",
-			})
-			return
-		}
-
-		tokenString := parts[1]
 		claims := &Claims{}
 		token, err := jwt.ParseWithClaims(
-			tokenString,
+			authHeader,
 			claims,
 			func(token *jwt.Token) (any, error) {
 				if token.Method != jwt.SigningMethodHS256 {
@@ -78,4 +67,14 @@ func VerifyToken() gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func GetUserID(c *gin.Context) (uint, bool) {
+	userID, exists := c.Get("user_id")
+	if !exists {
+		return 0, false
+	}
+
+	id, ok := userID.(uint)
+	return id, ok
 }
